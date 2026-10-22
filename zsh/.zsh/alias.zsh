@@ -22,8 +22,24 @@ alias s='cd $HOME/code/go/src/github.com/lasseh/svv'
 # ==> Tmux
 alias tmuxa='tmux attach -t 0'
 alias tmuxad='tmux attach -d -t main'
-alias tmuxx='tmux attach -d -t main 2>/dev/null || tmux new -s main'
-alias tmuxs='tmux attach -d -t svv 2>/dev/null || tmux new -s svv'
+# Attach to session $1, detaching other clients. Asks before creating it,
+# so a dead tmux server never silently turns into an empty session.
+_tmux_session() {
+  if tmux has-session -t "=$1" 2>/dev/null; then
+    tmux attach -d -t "=$1"
+    return
+  fi
+  if tmux list-sessions >/dev/null 2>&1; then
+    print -u2 "tmux: no session '$1' on the running server"
+  else
+    print -u2 "tmux: no tmux server running, all sessions are gone"
+  fi
+  read -q "?Create a new empty session '$1'? [y/N] " || { print; return 1; }
+  print
+  tmux new -s "$1"
+}
+alias tmuxx='_tmux_session main'
+alias tmuxs='_tmux_session svv'
 tmuxf() {
   local s
   s=$(tmux list-sessions -F '#{session_name}' | fzf) || return
