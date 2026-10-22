@@ -25,15 +25,15 @@ alias tmuxad='tmux attach -d -t main'
 # Attach to session $1, detaching other clients. Asks before creating it,
 # so a dead tmux server never silently turns into an empty session.
 _tmux_session() {
-  if tmux has-session -t "=$1" 2>/dev/null; then
+  local err
+  if err=$(tmux has-session -t "=$1" 2>&1); then
     tmux attach -d -t "=$1"
     return
   fi
-  if tmux list-sessions >/dev/null 2>&1; then
-    print -u2 "tmux: no session '$1' on the running server"
-  else
-    print -u2 "tmux: no tmux server running, all sessions are gone"
-  fi
+  print -u2 "tmux: $err"
+  # Only a missing server or session is safe to replace; any other error
+  # (e.g. client/server version mismatch) means the old server may be alive.
+  [[ $err == (no server running*|can\'t find session*|error connecting to*\(No such file or directory\)) ]] || return 1
   read -q "?Create a new empty session '$1'? [y/N] " || { print; return 1; }
   print
   tmux new -s "$1"
