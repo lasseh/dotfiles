@@ -1,4 +1,4 @@
-.PHONY: mac-install clean brew brew-bundle brew-dump dotfiles fzf iterm2 osx-defaults tmux-plugins help
+.PHONY: mac-install clean brew brew-bundle brew-dump dotfiles fzf iterm2 osx-defaults tmux-plugins tmux-server help
 
 # Stow related targets
 dotfiles:
@@ -40,8 +40,13 @@ tmux-plugins: ## Clone/update the tmux plugins declared in tmux/.tmux.conf
 	done
 	@echo "tmux plugins ready - reload with: tmux source ~/.tmux.conf"
 
+tmux-server: ## (Re)load the launchd agent that owns the tmux server
+	@launchctl bootout gui/$$(id -u)/com.lasseh.tmux 2>/dev/null || true
+	@launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/com.lasseh.tmux.plist
+	@echo "tmux server running under launchd"
+
 # Install everything
-mac-install: brew brew-bundle dotfiles tmux-plugins osx-defaults iterm2
+mac-install: brew brew-bundle dotfiles tmux-plugins tmux-server osx-defaults iterm2
 	@echo "All installations completed successfully!"
 
 # Brew related targets

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Run the tmux server under launchd instead of a terminal app.
+  A server forked from an iTerm2/Ghostty shell joins that app's process
+  coalition, and macOS kills it together with the app.
+  -D keeps tmux in the foreground and turns exit-empty off.
+  Restarts only on a crash, so kill-server stays dead until next login
+  or `make tmux-server`.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.lasseh.tmux</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/tmux</string>
+		<string>-D</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>SHELL</key>
+		<string>/bin/zsh</string>
+		<key>LANG</key>
+		<string>en_US.UTF-8</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+</dict>
+</plist>
