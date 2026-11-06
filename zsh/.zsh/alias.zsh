@@ -63,6 +63,8 @@ alias gpush='git push origin main'
 alias gpull='git pull origin main'
 alias gd='git diff --color --no-ext-diff'
 alias gdstat='git diff --color --stat'
+alias gdm="nvim -c 'DiffviewOpen main...HEAD' -c tabonly -c 'autocmd User DiffviewViewClosed qa' -c 'autocmd QuitPre * ++once qa'"  # Branch vs main in diffview, q or :q quits
+alias gdmd='git difftool -y -t nvimdiff main...HEAD'  # Branch vs main, file by file
 alias grv='omnidiff --review'
 alias gits='git status -sb'
 alias gg='git log --graph --pretty=format:"%C(#d70087)%h%Creset -%C(#af00d7)%d%Creset %C(#c0caf5)%s%Creset %C(#565f89)(%cr) <%an>%Creset" --abbrev-commit'

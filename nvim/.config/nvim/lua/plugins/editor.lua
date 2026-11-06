@@ -39,9 +39,12 @@ return {
           },
         },
       })
-      -- Auto-open neo-tree on startup
+      -- Auto-open neo-tree on startup, except over special buffers such as
+      -- diffview panels (`nvim -c DiffviewOpen`), which neo-tree would try
+      -- to reveal and prompt to change cwd for, and in diff mode (`nvim -d`)
       vim.api.nvim_create_autocmd("VimEnter", {
         callback = function()
+          if vim.bo.buftype ~= "" or vim.wo.diff then return end
           vim.cmd("Neotree show")
         end,
       })
