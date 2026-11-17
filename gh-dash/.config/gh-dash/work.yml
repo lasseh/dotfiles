@@ -1,0 +1,96 @@
+# gh-dash for vegvesen.ghe.com — run via `gh dashw` (sets GH_HOST)
+prSections:
+  - title: My Pull Requests
+    filters: is:open author:@me
+  - title: Needs My Review
+    filters: is:open review-requested:@me
+  - title: Involved
+    filters: is:open involves:@me -author:@me
+  - title: Org Needs Review
+    filters: org:IT-IoD-Nettverk is:open draft:false review:none -author:app/dependabot
+  - title: Org Changes Requested
+    filters: org:IT-IoD-Nettverk is:open review:changes_requested
+  - title: Org Failing CI
+    filters: org:IT-IoD-Nettverk is:open status:failure
+  - title: Org Ready to Merge
+    filters: org:IT-IoD-Nettverk is:open review:approved
+  - title: Org Stale
+    filters: org:IT-IoD-Nettverk is:open updated:<{{ nowModify "-2w" }}
+  - title: Dependabot
+    filters: org:IT-IoD-Nettverk is:open author:app/dependabot
+    limit: 50
+
+issuesSections:
+  - title: My Issues
+    filters: is:open author:@me
+  - title: Assigned
+    filters: is:open assignee:@me
+  - title: Involved
+    filters: is:open involves:@me -author:@me
+  - title: Org Unassigned
+    filters: org:IT-IoD-Nettverk is:open no:assignee
+  - title: Org Stale
+    filters: org:IT-IoD-Nettverk is:open updated:<{{ nowModify "-2w" }}
+  - title: Org All Open
+    filters: org:IT-IoD-Nettverk is:open
+
+notificationsSections:
+  - title: All
+    filters: ""
+  - title: Participating
+    filters: reason:participating
+  - title: Mentioned
+    filters: reason:mention
+  - title: Review Requested
+    filters: reason:review-requested
+
+repoPaths:
+  IT-IoD-Nettverk/*: ~/code/go/src/github.com/lasseh/svv/*
+
+defaults:
+  view: prs
+  preview:
+    open: true
+    width: 100
+  refetchIntervalMinutes: 30
+  prsLimit: 20
+  issuesLimit: 20
+
+theme:
+  ui:
+    sectionsShowCount: true
+    table:
+      compact: false
+  colors:
+    text:
+      primary: "#c0caf5"
+      secondary: "#a9b1d6"
+      inverted: "#1a1b26"
+      faint: "#565f89"
+      warning: "#e0af68"
+      success: "#9ece6a"
+    background:
+      selected: "#283457"
+    border:
+      primary: "#27a1b9"
+      secondary: "#565f89"
+      faint: "#414868"
+
+keybindings:
+  prs:
+    - key: c
+      command: >
+        tmux new-window -c {{.RepoPath}} '
+        GH_HOST=vegvesen.ghe.com gh pr create --web --repo {{.RepoName}}
+        '
+    - key: O
+      builtin: checkout
+  issues:
+    - key: c
+      command: >
+        tmux new-window -c {{.RepoPath}} '
+        GH_HOST=vegvesen.ghe.com gh issue create --web --repo {{.RepoName}}
+        '
+
+pager:
+  diff: delta

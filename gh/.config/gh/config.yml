@@ -36,6 +36,8 @@ aliases:
     myissues: issue list --assignee "@me"
     myprs: pr list --author "@me"
     trending: '!gh search repos --sort stars --order desc --limit 10'
+    # gh-dash against GitHub Enterprise (vegvesen.ghe.com)
+    dashw: '!GH_HOST=vegvesen.ghe.com gh dash --config ~/.config/gh-dash/work.yml'
 # The path to a unix socket through which send HTTP connections
 http_unix_socket:
 # What web browser gh should use when opening URLs
