@@ -38,6 +38,9 @@ aliases:
     trending: '!gh search repos --sort stars --order desc --limit 10'
     # gh-dash against GitHub Enterprise (vegvesen.ghe.com)
     dashw: '!GH_HOST=vegvesen.ghe.com gh dash --config ~/.config/gh-dash/work.yml'
+    # Open Dependabot + code-scanning alerts, sorted by severity (bin/gh-sec.sh)
+    sec: '!~/.dotfiles/bin/gh-sec.sh lasseh yolo-as'
+    secw: '!GH_HOST=vegvesen.ghe.com ~/.dotfiles/bin/gh-sec.sh IT-IoD-Nettverk'
 # The path to a unix socket through which send HTTP connections
 http_unix_socket:
 # What web browser gh should use when opening URLs
