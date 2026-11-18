@@ -77,6 +77,11 @@ theme:
       faint: "#414868"
 
 keybindings:
+  universal:
+    - key: "!"
+      command: >
+        tmux display-popup -E -w 95% -h 85% -T ' security alerts '
+        'gh secw | less -S'
   prs:
     - key: c
       command: >
