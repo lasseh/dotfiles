@@ -137,9 +137,9 @@ osx-defaults: ## Apply macOS system, Finder, Dock and input defaults
 fzf: ## Install fzf from git into ~/.fzf
 	@echo "Installing fzf..."
 	@if ! command -v fzf >/dev/null 2>&1; then \
-		git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf && ~/.fzf/install --all
+		git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf && ~/.fzf/install --all; \
 	else \
-		echo "fzf is already installed, skipping..."
+		echo "fzf is already installed, skipping..."; \
 	fi
 
 ## Help display.
