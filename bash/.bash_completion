@@ -25,5 +25,6 @@ _ssh_completion() {
 # Remove any existing SSH completion and register our custom one
 complete -r ssh scp sftp 2>/dev/null || true
 complete -F _ssh_completion ssh
+complete -F _ssh_completion cssh
 complete -F _ssh_completion scp  
 complete -F _ssh_completion sftp

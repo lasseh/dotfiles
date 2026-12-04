@@ -127,6 +127,31 @@ PS1='\[\e[0;38;5;32m\]\u\[\e[0;38;5;163m\]@\[\e[0;38;5;35m\]\H\[\e[0;38;5;163m\]
 # Tokyo Night theme
 #PS1='\[\e[0;38;5;117m\]\u\[\e[0;38;5;141m\]@\[\e[0;38;5;111m\]\H\[\e[0;38;5;141m\]:\[\e[m\] \[\e[0;38;5;149m\]\w\[\e[m\] \[\e[0;38;5;179m\]$(git branch 2>/dev/null | grep '"'"'^*'"'"' | colrm 1 2)\[\e[m\]\n\[\e[0;38;5;210m\]>\[\e[m\] '
 
+# ssh through jink (colorized output); names the tmux window after the host
+cssh() {
+    local arg host="" skip_next=false
+    for arg in "$@"; do
+        if $skip_next; then skip_next=false; continue; fi
+        case "$arg" in
+            -[BbcDEeFIiJLlmOoPpQRSWw]) skip_next=true ;; # options that take a value
+            -*) ;;
+            *) host="${arg##*@}"; host="${host%%:*}"; break ;;
+        esac
+    done
+
+    echo -ne "\033]0;${host:-$*}\007"
+    if [[ -n "$TMUX" && -n "$host" ]]; then
+        local auto_rename rc
+        auto_rename=$(tmux show-window-option -v automatic-rename 2>/dev/null)
+        tmux rename-window "$host" 2>/dev/null
+        TERM=xterm-256color jink /usr/bin/ssh "$@"
+        rc=$?
+        tmux set-window-option automatic-rename "${auto_rename:-on}" 2>/dev/null
+        return $rc
+    fi
+    TERM=xterm-256color jink /usr/bin/ssh "$@"
+}
+
 # Load custom SSH completion
 if [ -f ~/.bash_completion ]; then
     source ~/.bash_completion

@@ -72,8 +72,9 @@ export PATH="$GOPATH/bin:$PATH"
 
 # ==> FZF (Fuzzy Finder)
 # Uncomment the following line if you want to use `fzf` for command line completion:
-export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --exclude node_modules'
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
+# Shared with zsh: plain exports, bash-safe. After .fzf.bash/GOPATH so `which fzf` sees fzf.
+[ -f ~/.zsh/fzf.zsh ] && source ~/.zsh/fzf.zsh
 
 # Git prompt support
 if [ -f /opt/homebrew/etc/bash_completion.d/git-prompt.sh ]; then
