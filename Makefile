@@ -27,14 +27,21 @@ dotfiles: ## Stow every config package into ~
 	@echo "All configurations stowed!"
 
 # ~/.vim stays a real dir so Vundle installs plugins outside the repo
-linux-dotfiles: ## Symlink zsh, vim, tmux and dircolors without stow (Linux servers)
+linux-dotfiles: ## Symlink ack, bash, curl, dircolors, tmux, vim and zsh without stow (Linux servers)
+	@mkdir -p ~/.config/ack && ln -sfn $(CURDIR)/ack/.config/ack/.ackrc ~/.config/ack/.ackrc
+	@ln -sfn $(CURDIR)/bash/.bashrc ~/.bashrc
+	@ln -sfn $(CURDIR)/bash/.bash_profile ~/.bash_profile
+	@ln -sfn $(CURDIR)/bash/.bash_logout ~/.bash_logout
+	@ln -sfn $(CURDIR)/bash/.bash_completion ~/.bash_completion
+	@ln -sfn $(CURDIR)/curl/.curlrc ~/.curlrc
+	@ln -sfn $(CURDIR)/dircolors/.dircolors ~/.dircolors
+	@ln -sfn $(CURDIR)/tmux/.tmux.conf ~/.tmux.conf
+	@ln -sfn $(CURDIR)/vim/.vimrc ~/.vimrc
+	@ln -sfn $(CURDIR)/vim/.vimrc-org ~/.vimrc-org
+	@mkdir -p ~/.vim && ln -sfn $(CURDIR)/vim/.vim/* ~/.vim/
 	@ln -sfn $(CURDIR)/zsh/.zshrc ~/.zshrc
 	@ln -sfn $(CURDIR)/zsh/.zprofile ~/.zprofile
 	@ln -sfn $(CURDIR)/zsh/.zsh ~/.zsh
-	@ln -sfn $(CURDIR)/vim/.vimrc ~/.vimrc
-	@mkdir -p ~/.vim && ln -sfn $(CURDIR)/vim/.vim/* ~/.vim/
-	@ln -sfn $(CURDIR)/tmux/.tmux.conf ~/.tmux.conf
-	@ln -sfn $(CURDIR)/dircolors/.dircolors ~/.dircolors
 	@echo "Linux basics linked! Next: make tmux-plugins"
 
 tmux-plugins: ## Clone/update the tmux plugins declared in tmux/.tmux.conf
