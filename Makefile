@@ -1,7 +1,7 @@
-.PHONY: mac-install clean brew brew-bundle brew-dump dotfiles fzf iterm2 osx-defaults tmux-plugins tmux-server help
+.PHONY: mac-install clean brew brew-bundle brew-dump dotfiles linux-dotfiles fzf iterm2 osx-defaults tmux-plugins tmux-server help
 
 # Stow related targets
-dotfiles:
+dotfiles: ## Stow every config package into ~
 	@mkdir -p ~/.config
 	@stow --no-folding --override=.* -R -t ~/ ack
 	@stow --no-folding --override=.* -R -t ~/ bash
@@ -26,6 +26,17 @@ dotfiles:
 	@stow --no-folding --override=.* -R -t ~/ zsh
 	@echo "All configurations stowed!"
 
+# ~/.vim stays a real dir so Vundle installs plugins outside the repo
+linux-dotfiles: ## Symlink zsh, vim, tmux and dircolors without stow (Linux servers)
+	@ln -sfn $(CURDIR)/zsh/.zshrc ~/.zshrc
+	@ln -sfn $(CURDIR)/zsh/.zprofile ~/.zprofile
+	@ln -sfn $(CURDIR)/zsh/.zsh ~/.zsh
+	@ln -sfn $(CURDIR)/vim/.vimrc ~/.vimrc
+	@mkdir -p ~/.vim && ln -sfn $(CURDIR)/vim/.vim/* ~/.vim/
+	@ln -sfn $(CURDIR)/tmux/.tmux.conf ~/.tmux.conf
+	@ln -sfn $(CURDIR)/dircolors/.dircolors ~/.dircolors
+	@echo "Linux basics linked! Next: make tmux-plugins"
+
 tmux-plugins: ## Clone/update the tmux plugins declared in tmux/.tmux.conf
 	@mkdir -p ~/.tmux/plugins
 	@grep -oE "^set -g @plugin '[^']+'" tmux/.tmux.conf | sed "s/.*'\(.*\)'/\1/" | while read -r repo; do \
@@ -46,11 +57,11 @@ tmux-server: ## (Re)load the launchd agent that owns the tmux server
 	@echo "tmux server running under launchd"
 
 # Install everything
-mac-install: brew brew-bundle dotfiles tmux-plugins tmux-server osx-defaults iterm2
+mac-install: brew brew-bundle dotfiles tmux-plugins tmux-server osx-defaults iterm2 ## Full new-mac setup
 	@echo "All installations completed successfully!"
 
 # Brew related targets
-brew:
+brew: ## Install Homebrew, or update and upgrade it
 	@if ! command -v brew >/dev/null 2>&1; then \
 		echo "Installing Homebrew..."; \
 		/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; \
@@ -60,11 +71,11 @@ brew:
 		brew upgrade; \
 	fi
 
-brew-bundle:
+brew-bundle: ## Install packages from Brewfile
 	@echo "Installing packages from Brewfile..."
 	@brew bundle --file=./Brewfile
 
-brew-dump:
+brew-dump: ## Diff installed packages against Brewfile
 	@echo "Comparing current installations with Brewfile..."
 	@brew bundle dump --file=./Brewfile.current --force
 	@echo "Checking for duplicates in Brewfile..."
@@ -93,7 +104,7 @@ brew-dump:
 		rm ./Brewfile.sorted ./Brewfile.current.sorted; \
 	fi
 
-iterm2:
+iterm2: ## Point iTerm2 at the iterm2/ prefs folder
 	@if defaults read com.googlecode.iterm2 PrefsCustomFolder 2>/dev/null | grep -q "$(PWD)/iterm2"; then \
 		echo "iTerm2 already configured to use dotfiles folder, skipping..."; \
 	else \
@@ -106,7 +117,7 @@ iterm2:
 	fi
 
 # macOS Defaults
-osx-defaults:
+osx-defaults: ## Apply macOS system, Finder, Dock and input defaults
 	@echo "Applying system defaults..."
 	@./osx/system.sh
 	@echo "Applying Finder defaults..."
@@ -123,7 +134,7 @@ osx-defaults:
 	@echo "Restarting affected applications..."
 	@killall Finder Dock SystemUIServer 2>/dev/null || true
 
-fzf:
+fzf: ## Install fzf from git into ~/.fzf
 	@echo "Installing fzf..."
 	@if ! command -v fzf >/dev/null 2>&1; then \
 		git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf && ~/.fzf/install --all
